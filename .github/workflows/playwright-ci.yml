@@ -1,27 +1,51 @@
 name: Playwright Tests
-on:
-  push:
+
+on: #Xác định khi nào workflow được chạy
+  push: #Chạy khi có push lên nhánh main, master
     branches: [ main, master ]
-  pull_request:
+  pull_request: #Chạy khi có pull request vào nhánh main, master
     branches: [ main, master ]
-jobs:
-  test:
+
+jobs: #Một workflow có thể có nhiều job. Mỗi job chạy trong một môi trường độc lập.
+  test: #→ Ở đây chỉ có 1 job tên là test.
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest #Chọn hệ điều hành để chạy job. Thường dùng: ubuntu-latest, windows-latest, macos-latest.
+
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup node
+      uses: actions/setup-node@v4
       with:
         node-version: lts/*
+
     - name: Install dependencies
       run: npm ci
+
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
+
     - name: Run Playwright tests
       run: npx playwright test
-    - uses: actions/upload-artifact@v4
+
+    - name: Upload HTML report
+      uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
         path: playwright-report/
         retention-days: 30
+
+
+
+
+#  | Phần      | Ý nghĩa               |
+#  | --------- | --------------------- |
+#  | `name`    | Tên workflow          |
+#  | `on`      | Thời điểm chạy        |
+#  | `jobs`    | Danh sách công việc   |
+#  | `runs-on` | OS chạy workflow      |
+#  | `steps`   | Các bước thực hiện    |
+#  | `uses`    | Sử dụng action có sẵn |
+#  | `run`     | Chạy command bash     |
